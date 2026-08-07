@@ -1,4 +1,4 @@
-package com.intellipost;
+package com.karry;
 
 import com.google.auto.service.AutoService;
 import org.keycloak.models.*;
