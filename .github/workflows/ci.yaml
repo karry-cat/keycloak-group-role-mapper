@@ -20,8 +20,7 @@ jobs:
                   distribution: temurin
                   java-version: "21"
                   cache: maven
-            - run: mvn -B clean package -DskipTests
-            - run: mvn -B test
+            - run: mvn -B verify
 
     check_if_version_upgraded:
         name: Check if version upgrade
