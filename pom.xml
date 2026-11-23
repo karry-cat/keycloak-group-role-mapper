@@ -6,13 +6,22 @@
 
     <groupId>com.karry</groupId>
     <artifactId>keycloak-group-role-mapper</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
+
+    <name>Keycloak Group Roles Protocol Mapper</name>
+    <description>
+        Keycloak OIDC protocol mapper that turns group memberships and group client-role
+        mappings into a tenant -> roles token claim.
+    </description>
 
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+
         <keycloak.version>26.4.0</keycloak.version>
+        <auto-service.version>1.1.1</auto-service.version>
+        <junit.version>5.11.4</junit.version>
+        <mockito.version>5.14.2</mockito.version>
     </properties>
 
     <dependencyManagement>
@@ -28,6 +37,7 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Keycloak APIs: provided by the server at runtime, never packaged into the JAR. -->
         <dependency>
             <groupId>org.keycloak</groupId>
             <artifactId>keycloak-core</artifactId>
@@ -48,18 +58,52 @@
             <artifactId>keycloak-services</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- Auto-generates META-INF/services at compile time -->
+
+        <!-- Compile-time only: generates META-INF/services/org.keycloak.protocol.ProtocolMapper. -->
         <dependency>
             <groupId>com.google.auto.service</groupId>
             <artifactId>auto-service-annotations</artifactId>
-            <version>1.1.1</version>
+            <version>${auto-service.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.google.auto.service</groupId>
-            <artifactId>auto-service</artifactId>
-            <version>1.1.1</version>
-            <scope>provided</scope>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <!-- Explicit processor path: javac no longer scans the classpath for
+                         processors on recent JDKs, so relying on the classpath is fragile. -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>com.google.auto.service</groupId>
+                            <artifactId>auto-service</artifactId>
+                            <version>${auto-service.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>
