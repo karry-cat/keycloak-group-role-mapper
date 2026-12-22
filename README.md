@@ -34,15 +34,19 @@ Keycloak 26.4.x and Java 21. The mapper is compiled against Keycloak 26.4.0. Key
 
 ```bash
 mvn -B verify
-ls target/keycloak-group-role-mapper-1.0.0.jar
+ls target/keycloak-group-role-mapper-*.jar
 ```
 
-`verify` runs the unit tests. The JAR contains only the mapper classes and the generated `META-INF/services/org.keycloak.protocol.ProtocolMapper` entry; Keycloak APIs are `provided` and are not bundled.
+`verify` runs the unit tests. The JAR contains only the mapper classes and the generated `META-INF/services/org.keycloak.protocol.ProtocolMapper` entry; Keycloak APIs are `provided` and are not bundled. The `keycloak.version` property must match the version pinned in `keycloakify-starter-builder/manifest.json`.
+
+## Release
+
+The version lives in `pom.xml` and the release tag must match it. Bump the version, commit, then push the tag (`vX.Y.Z`). CI runs `mvn verify`, publishes `keycloak-group-role-mapper.jar` and dispatches to the builder, which pins the tag and the JAR sha256 in its `manifest.json`. Configure `BUILDER_DISPATCH_TOKEN` (and optionally `BUILDER_REPO`) in the repository settings.
 
 ## Install
 
 ```bash
-cp target/keycloak-group-role-mapper-1.0.0.jar "$KEYCLOAK_HOME/providers/"
+cp target/keycloak-group-role-mapper-*.jar "$KEYCLOAK_HOME/providers/"
 "$KEYCLOAK_HOME/bin/kc.sh" build
 ```
 
